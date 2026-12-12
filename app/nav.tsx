@@ -5,6 +5,7 @@ export default function Nav() {
     <nav className="menu">
       <Link href="/">Families</Link>
       <Link href="/stock">Stock</Link>
+      <Link href="/distribution">Distribution</Link>
     </nav>
   );
 }
