@@ -123,7 +123,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     addStock(item, quantity) {
-      (stock as Record<string, number>)[item] = ((stock as Record<string, number>)[item] ?? 0) + quantity;
+      if (!(ITEMS as readonly string[]).includes(item)) {
+        return { ok: false, error: "Pick an item from the list." };
+      }
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return { ok: false, error: "Quantity must be a whole number above 0." };
+      }
+      stock[item as Item] += quantity;
       return { ok: true };
     },
     getStock() {
