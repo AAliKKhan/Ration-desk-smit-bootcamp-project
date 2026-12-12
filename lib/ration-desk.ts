@@ -95,6 +95,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       if (!Number.isInteger(input.income) || input.income < 10000) {
         return { ok: false, error: "Income must be a whole number of rupees, at least 10,000." };
       }
+      if (families.some((family) => family.cnic === input.cnic)) {
+        return { ok: false, error: "This CNIC is already registered." };
+      }
 
       const perPerson = Math.round(input.income / input.members);
       const status: Status =
