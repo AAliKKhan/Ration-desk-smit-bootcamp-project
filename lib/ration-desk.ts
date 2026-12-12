@@ -83,6 +83,10 @@ export function maskCnic(cnic: string): string {
   return "*".repeat(cnic.length);
 }
 
+export function monthlyReportCsv(month: string, report: MonthlyReport, families: Family[]): string {
+  throw new Error("Not built yet");
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
