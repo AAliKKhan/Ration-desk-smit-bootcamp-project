@@ -67,8 +67,18 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  const data = (saved ?? {}) as { families?: Family[] };
+  const data = (saved ?? {}) as { families?: Family[]; stock?: Partial<Record<Item, number>> };
   const families: Family[] = Array.isArray(data.families) ? [...data.families] : [];
+  const stock: Record<Item, number> = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+
+  if (data.stock) {
+    for (const item of ITEMS) {
+      const amount = data.stock[item];
+      if (typeof amount === "number" && Number.isInteger(amount) && amount >= 0) {
+        stock[item] = amount;
+      }
+    }
+  }
 
   function notBuilt(): never {
     throw new Error("Not built yet");
@@ -112,14 +122,19 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return families.find((family) => family.cnic === cnic);
     },
 
-    addStock: notBuilt,
-    getStock: notBuilt,
+    addStock(item, quantity) {
+      (stock as Record<string, number>)[item] = ((stock as Record<string, number>)[item] ?? 0) + quantity;
+      return { ok: true };
+    },
+    getStock() {
+      return { ...stock };
+    },
     getLowStockItems: notBuilt,
     distribute: notBuilt,
     getMonthlyReport: notBuilt,
 
     getData() {
-      return { families };
+      return { families, stock: { ...stock } };
     },
   };
 }
