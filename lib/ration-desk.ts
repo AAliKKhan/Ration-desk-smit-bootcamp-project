@@ -96,7 +96,11 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         return { ok: false, error: "Income must be a whole number of rupees, at least 10,000." };
       }
 
-      const family: Family = { ...input, name, status: "not_eligible" };
+      const perPerson = Math.round(input.income / input.members);
+      const status: Status =
+        perPerson <= 8000 ? "eligible" : perPerson <= 12000 ? "review" : "not_eligible";
+
+      const family: Family = { ...input, name, status };
       families.push(family);
       return { ok: true, status: family.status };
     },
