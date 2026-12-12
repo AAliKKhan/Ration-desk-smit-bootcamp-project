@@ -89,6 +89,12 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       if (!(AREAS as readonly string[]).includes(input.area)) {
         return { ok: false, error: "Pick an area from the list." };
       }
+      if (!Number.isInteger(input.members) || input.members < 1 || input.members > 20) {
+        return { ok: false, error: "Members must be a whole number from 1 to 20." };
+      }
+      if (!Number.isInteger(input.income) || input.income < 10000) {
+        return { ok: false, error: "Income must be a whole number of rupees, at least 10,000." };
+      }
 
       const family: Family = { ...input, name, status: "not_eligible" };
       families.push(family);
