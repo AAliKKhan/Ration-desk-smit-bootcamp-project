@@ -12,6 +12,8 @@
 export const AREAS = ["Naya Nazimabad", "Orangi", "Korangi", "Lyari", "Malir"] as const;
 export const ITEMS = ["flour", "rice", "sugar", "oil", "daal"] as const;
 
+const LOW_LEVEL = 20;
+
 export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
 export type Status = "eligible" | "review" | "not_eligible";
@@ -135,7 +137,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getStock() {
       return { ...stock };
     },
-    getLowStockItems: notBuilt,
+    getLowStockItems() {
+      return ITEMS.filter((item) => stock[item] <= LOW_LEVEL);
+    },
     distribute: notBuilt,
     getMonthlyReport: notBuilt,
 
