@@ -38,7 +38,7 @@ On distribution day a volunteer hands ration to a family and writes a slip. Toda
 - R19-c: Given a 4-member eligible family, when ration is given, then the package is flour 10, rice 5, sugar 2, oil 2, daal 2 (Small).
 - R19-d: Given a 5-member eligible family, when ration is given, then the package is flour 20, rice 10, sugar 4, oil 4, daal 4 (Large).
 - R20-a: Given flour 50, rice 30, sugar 20, oil 20 and daal 20, when a 4-member family gets ration, then the stock becomes flour 40, rice 25, sugar 18, oil 18, daal 18.
-- R20-b: Given the same stock, when a 4-member family gets ration, then the low items are sugar, oil and daal (flour 40 and rice 25 are not low).
+- R20-b: Given flour 50, rice 30, sugar 21, oil 21 and daal 21 (nothing low), when a 4-member family gets ration, then the low items become sugar, oil and daal (flour 40 and rice 25 are not low).
 - R21-a: Given two different eligible families and enough stock, when both get ration in the same month, then the slips are SLIP-0001 and SLIP-0002.
 - R21-b: Given a refused try (unregistered CNIC) and then a good ration, when the good ration is given, then its slip is SLIP-0001 (the refusal used no number).
 - R21-c: Given a ration on 2026-01-30 with slip SLIP-0001, when another family gets ration on 2026-02-01, then its slip is SLIP-0002.

@@ -188,7 +188,8 @@ describe("Feature 3: Distribution day", () => {
     it("R20-b: the low warning updates after a ration", () => {
       const desk = createRationDesk();
       register(desk);
-      stockUp(desk, { flour: 50, rice: 30, sugar: 20, oil: 20, daal: 20 });
+      stockUp(desk, { flour: 50, rice: 30, sugar: 21, oil: 21, daal: 21 });
+      expect(desk.getLowStockItems()).toEqual([]);
       expect(desk.distribute(CNIC, "2026-12-12")).toMatchObject({ ok: true });
       expect(desk.getLowStockItems()).toEqual(["sugar", "oil", "daal"]);
     });
