@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { AREAS, createRationDesk, maskCnic } from "@/lib/ration-desk";
 import type { Family, RationDesk } from "@/lib/ration-desk";
+import Nav from "@/app/nav";
 
 const STORAGE_KEY = "ration-desk-data";
 
@@ -80,6 +81,7 @@ export default function Home() {
 
   return (
     <main>
+      <Nav />
       <h1>Ration Desk</h1>
       <p className="muted">Register a family and see if it can get ration.</p>
 
