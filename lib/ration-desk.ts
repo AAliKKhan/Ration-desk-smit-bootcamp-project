@@ -67,5 +67,46 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const data = (saved ?? {}) as { families?: Family[] };
+  const families: Family[] = Array.isArray(data.families) ? [...data.families] : [];
+
+  function notBuilt(): never {
+    throw new Error("Not built yet");
+  }
+
+  return {
+    registerFamily(input) {
+      const name = typeof input.name === "string" ? input.name.trim() : "";
+      if (!name) {
+        return { ok: false, error: "Enter the name of the head of the family." };
+      }
+      if (!/^\d{5}-\d{7}-\d{1}$/.test(input.cnic)) {
+        return { ok: false, error: "CNIC must look like 42101-1234567-1." };
+      }
+      if (!/^03\d{9}$/.test(input.phone)) {
+        return { ok: false, error: "Phone must be 11 digits and start with 03." };
+      }
+      if (!(AREAS as readonly string[]).includes(input.area)) {
+        return { ok: false, error: "Pick an area from the list." };
+      }
+
+      const family: Family = { ...input, name, status: "not_eligible" };
+      families.push(family);
+      return { ok: true, status: family.status };
+    },
+
+    getFamily(cnic) {
+      return families.find((family) => family.cnic === cnic);
+    },
+
+    addStock: notBuilt,
+    getStock: notBuilt,
+    getLowStockItems: notBuilt,
+    distribute: notBuilt,
+    getMonthlyReport: notBuilt,
+
+    getData() {
+      return { families };
+    },
+  };
 }
