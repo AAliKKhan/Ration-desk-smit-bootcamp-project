@@ -1,0 +1,41 @@
+ Write one line for each file: what goes in AGENTS.md, spec.md, plan.md and tasks.md?
+
+agent.md = rules and regulations made for our coding agent to work on our project.
+spec.md = carries all the specifications and features in breif of our project.
+plan.md = contains the roadmap for implementation to make the project
+tasks.md = conatins all the tasks for ai agent to follow in chunks and create project task by task, we can say it
+           is a todo list for agent to complete our project.
+
+
+ Which file does each line belong in?
+a) “Run npm test after every task.ˮ = agent.md
+b) “A family can get ration only once a month.ˮ = specs.md
+c) “Save the data in the browser with localStorage.ˮ = specs.md
+d) “Write the tests for R16 to R18, then build distribute().ˮ = specs.md
+
+ What is a branch? Why do we make a new branch for each feature? 
+
+it is a seprate version to work on which does not effect the product running in production.
+
+
+ What is a pull request? Write 2 things you check before you merge one.
+
+It is a request sent to a github repo, for getting your code or feature merged in to main by the maintainer of repo.
+I make sure that my pr must not be conflicting with the logics and code in the main branch.
+I test with proper edgecases before sending pr.
+
+
+ Turn this rule into one Given / When / Then with real numbers: “Phone must be 11 digits and
+start with 03.ˮ
+
+ Why do we write tests before the code? What should new tests show the first time you run
+them?
+ A test fails. Give two possible reasons, and say how you decide which one it is.
+
+1) 
+
+ The client changes a rule after your feature is merged. Write your steps in order.
+
+First i will modify my specs , plan and make new taks ad tests for the feature client says to add, then after the
+agent completes i will run tests and test the new rules feature checking that it must not conflict with old
+working features , after veryfying al these steps i will send the pr into main branch.
