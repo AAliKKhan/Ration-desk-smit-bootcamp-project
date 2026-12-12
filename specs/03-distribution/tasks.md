@@ -4,7 +4,7 @@
 
 > Each task takes 30 minutes or less. Write tests before code. Tick [x] only when the check passes.
 
-- [ ] 1 (R16, R17, R19, R21): Refuse unregistered, review and not-eligible families in the client's order; a good ration returns the package for the family size with SLIP-0001 upward, saved | Files: lib/ration-desk.ts | Done when: R16, R17, R19-c/d and R21 tests pass
+- [x] 1 (R16, R17, R19, R21): Refuse unregistered, review and not-eligible families in the client's order; a good ration returns the package for the family size with SLIP-0001 upward, saved | Files: lib/ration-desk.ts | Done when: R16, R17, R19-c/d and R21 tests pass
 - [ ] 2 (R18): Allow only one ration per calendar month, refuse a badly written date, and check "already received" before stock | Files: lib/ration-desk.ts | Done when: R18 tests pass
 - [ ] 3 (R19): Refuse when any item is short; exactly enough is accepted and nothing changes on a refusal | Files: lib/ration-desk.ts | Done when: R19-a and R19-b pass
 - [ ] 4 (R20): Take the package amounts off the stock and update the low list | Files: lib/ration-desk.ts | Done when: R20 tests pass
