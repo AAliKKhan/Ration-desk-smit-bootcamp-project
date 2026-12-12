@@ -21,6 +21,18 @@ const PACKAGES: Record<"Small" | "Large", Record<Item, number>> = {
 
 type Ration = { cnic: string; date: string; slip: string; package: Record<Item, number> };
 
+function isRealDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return false;
+  }
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+
 export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
 export type Status = "eligible" | "review" | "not_eligible";
@@ -167,6 +179,12 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       }
       if (family.status !== "eligible") {
         return { ok: false, error: "This family is not eligible for ration." };
+      }
+      if (!isRealDate(date)) {
+        return { ok: false, error: "Pick a real date like 2026-12-14." };
+      }
+      if (rations.some((ration) => ration.cnic === cnic && monthOf(ration.date) === monthOf(date))) {
+        return { ok: false, error: "This family already got ration this month." };
       }
 
       const pack = family.members <= 4 ? PACKAGES.Small : PACKAGES.Large;
