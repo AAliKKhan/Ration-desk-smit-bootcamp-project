@@ -55,7 +55,11 @@ export type RationDesk = {
 
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
-  throw new Error("Not built yet");
+  const parts = cnic.split("-");
+  if (parts.length === 3) {
+    return `${parts[0]}-${"*".repeat(parts[1].length)}-${parts[2]}`;
+  }
+  return "*".repeat(cnic.length);
 }
 
 /**
@@ -63,5 +67,59 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const data = (saved ?? {}) as { families?: Family[] };
+  const families: Family[] = Array.isArray(data.families) ? [...data.families] : [];
+
+  function notBuilt(): never {
+    throw new Error("Not built yet");
+  }
+
+  return {
+    registerFamily(input) {
+      const name = typeof input.name === "string" ? input.name.trim() : "";
+      if (!name) {
+        return { ok: false, error: "Enter the name of the head of the family." };
+      }
+      if (!/^\d{5}-\d{7}-\d{1}$/.test(input.cnic)) {
+        return { ok: false, error: "CNIC must look like 42101-1234567-1." };
+      }
+      if (!/^03\d{9}$/.test(input.phone)) {
+        return { ok: false, error: "Phone must be 11 digits and start with 03." };
+      }
+      if (!(AREAS as readonly string[]).includes(input.area)) {
+        return { ok: false, error: "Pick an area from the list." };
+      }
+      if (!Number.isInteger(input.members) || input.members < 1 || input.members > 20) {
+        return { ok: false, error: "Members must be a whole number from 1 to 20." };
+      }
+      if (!Number.isInteger(input.income) || input.income < 10000) {
+        return { ok: false, error: "Income must be a whole number of rupees, at least 10,000." };
+      }
+      if (families.some((family) => family.cnic === input.cnic)) {
+        return { ok: false, error: "This CNIC is already registered." };
+      }
+
+      const perPerson = Math.round(input.income / input.members);
+      const status: Status =
+        perPerson <= 8000 ? "eligible" : perPerson <= 12000 ? "review" : "not_eligible";
+
+      const family: Family = { ...input, name, status };
+      families.push(family);
+      return { ok: true, status: family.status };
+    },
+
+    getFamily(cnic) {
+      return families.find((family) => family.cnic === cnic);
+    },
+
+    addStock: notBuilt,
+    getStock: notBuilt,
+    getLowStockItems: notBuilt,
+    distribute: notBuilt,
+    getMonthlyReport: notBuilt,
+
+    getData() {
+      return { families };
+    },
+  };
 }
