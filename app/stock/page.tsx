@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createRationDesk, ITEMS } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
 import Nav from "@/app/nav";
+
+const STORAGE_KEY = "ration-desk-data";
 
 const UNITS: Record<Item, string> = {
   flour: "kg",
@@ -20,12 +22,27 @@ const PACKAGES = [
 ];
 
 export default function StockPage() {
-  const [desk] = useState(() => createRationDesk());
+  const [desk, setDesk] = useState(() => createRationDesk());
   const [stock, setStock] = useState(() => desk.getStock());
   const [low, setLow] = useState(() => desk.getLowStockItems());
   const [item, setItem] = useState<Item>(ITEMS[0]);
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const loaded = createRationDesk(JSON.parse(raw));
+      setDesk(loaded);
+      setStock(loaded.getStock());
+      setLow(loaded.getLowStockItems());
+    } catch {
+      return;
+    }
+  }, []);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,6 +53,7 @@ export default function StockPage() {
       return;
     }
 
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
     setStock(desk.getStock());
     setLow(desk.getLowStockItems());
     setMessage({ kind: "ok", text: `Added ${Number(quantity)} to ${item}.` });
