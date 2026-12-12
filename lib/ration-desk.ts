@@ -14,6 +14,13 @@ export const ITEMS = ["flour", "rice", "sugar", "oil", "daal"] as const;
 
 const LOW_LEVEL = 20;
 
+const PACKAGES: Record<"Small" | "Large", Record<Item, number>> = {
+  Small: { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 },
+  Large: { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 },
+};
+
+type Ration = { cnic: string; date: string; slip: string; package: Record<Item, number> };
+
 export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
 export type Status = "eligible" | "review" | "not_eligible";
@@ -69,9 +76,19 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  const data = (saved ?? {}) as { families?: Family[]; stock?: Partial<Record<Item, number>> };
+  const data = (saved ?? {}) as {
+    families?: Family[];
+    stock?: Partial<Record<Item, number>>;
+    rations?: Ration[];
+    nextSlip?: number;
+  };
   const families: Family[] = Array.isArray(data.families) ? [...data.families] : [];
   const stock: Record<Item, number> = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+  const rations: Ration[] = Array.isArray(data.rations) ? [...data.rations] : [];
+  let nextSlip =
+    typeof data.nextSlip === "number" && Number.isInteger(data.nextSlip) && data.nextSlip >= 1
+      ? data.nextSlip
+      : 1;
 
   if (data.stock) {
     for (const item of ITEMS) {
@@ -140,11 +157,29 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getLowStockItems() {
       return ITEMS.filter((item) => stock[item] <= LOW_LEVEL);
     },
-    distribute: notBuilt,
+    distribute(cnic, date) {
+      const family = families.find((entry) => entry.cnic === cnic);
+      if (!family) {
+        return { ok: false, error: "This CNIC is not registered." };
+      }
+      if (family.status === "review") {
+        return { ok: false, error: "This family is for review by a supervisor; no ration yet." };
+      }
+      if (family.status !== "eligible") {
+        return { ok: false, error: "This family is not eligible for ration." };
+      }
+
+      const pack = family.members <= 4 ? PACKAGES.Small : PACKAGES.Large;
+      const slip = `SLIP-${String(nextSlip).padStart(4, "0")}`;
+      const ration: Ration = { cnic, date, slip, package: { ...pack } };
+      rations.push(ration);
+      nextSlip += 1;
+      return { ok: true, slip, package: { ...pack } };
+    },
     getMonthlyReport: notBuilt,
 
     getData() {
-      return { families, stock: { ...stock } };
+      return { families, stock: { ...stock }, rations: [...rations], nextSlip };
     },
   };
 }
