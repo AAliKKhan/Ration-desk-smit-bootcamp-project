@@ -193,6 +193,10 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         return { ok: false, error: `Not enough stock: ${short.join(", ")}.` };
       }
 
+      for (const item of ITEMS) {
+        stock[item] -= pack[item];
+      }
+
       const slip = `SLIP-${String(nextSlip).padStart(4, "0")}`;
       rations.push({ cnic, date, slip, package: { ...pack } });
       nextSlip += 1;
