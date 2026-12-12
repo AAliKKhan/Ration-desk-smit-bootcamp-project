@@ -12,6 +12,8 @@
 export const AREAS = ["Naya Nazimabad", "Orangi", "Korangi", "Lyari", "Malir"] as const;
 export const ITEMS = ["flour", "rice", "sugar", "oil", "daal"] as const;
 
+const LOW_LEVEL = 20;
+
 export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
 export type Status = "eligible" | "review" | "not_eligible";
@@ -67,8 +69,18 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  const data = (saved ?? {}) as { families?: Family[] };
+  const data = (saved ?? {}) as { families?: Family[]; stock?: Partial<Record<Item, number>> };
   const families: Family[] = Array.isArray(data.families) ? [...data.families] : [];
+  const stock: Record<Item, number> = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+
+  if (data.stock) {
+    for (const item of ITEMS) {
+      const amount = data.stock[item];
+      if (typeof amount === "number" && Number.isInteger(amount) && amount >= 0) {
+        stock[item] = amount;
+      }
+    }
+  }
 
   function notBuilt(): never {
     throw new Error("Not built yet");
@@ -112,14 +124,27 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return families.find((family) => family.cnic === cnic);
     },
 
-    addStock: notBuilt,
-    getStock: notBuilt,
-    getLowStockItems: notBuilt,
+    addStock(item, quantity) {
+      if (!(ITEMS as readonly string[]).includes(item)) {
+        return { ok: false, error: "Pick an item from the list." };
+      }
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return { ok: false, error: "Quantity must be a whole number above 0." };
+      }
+      stock[item as Item] += quantity;
+      return { ok: true };
+    },
+    getStock() {
+      return { ...stock };
+    },
+    getLowStockItems() {
+      return ITEMS.filter((item) => stock[item] <= LOW_LEVEL);
+    },
     distribute: notBuilt,
     getMonthlyReport: notBuilt,
 
     getData() {
-      return { families };
+      return { families, stock: { ...stock } };
     },
   };
 }
