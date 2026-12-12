@@ -29,6 +29,20 @@ body {
   font-weight: bold;
 }
 
+.slip {
+  border: 2px dashed #1a6f3c;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  background: #f7fbf8;
+}
+
+.slip th {
+  width: 120px;
+  background: none;
+  vertical-align: top;
+}
+
 .card {
   display: grid;
   grid-template-columns: 1fr 1fr;
