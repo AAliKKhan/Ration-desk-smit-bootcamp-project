@@ -188,9 +188,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       }
 
       const pack = family.members <= 4 ? PACKAGES.Small : PACKAGES.Large;
+      const short = ITEMS.filter((item) => stock[item] < pack[item]);
+      if (short.length > 0) {
+        return { ok: false, error: `Not enough stock: ${short.join(", ")}.` };
+      }
+
       const slip = `SLIP-${String(nextSlip).padStart(4, "0")}`;
-      const ration: Ration = { cnic, date, slip, package: { ...pack } };
-      rations.push(ration);
+      rations.push({ cnic, date, slip, package: { ...pack } });
       nextSlip += 1;
       return { ok: true, slip, package: { ...pack } };
     },
