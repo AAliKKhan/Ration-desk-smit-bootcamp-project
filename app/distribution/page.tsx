@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createRationDesk, ITEMS, maskCnic } from "@/lib/ration-desk";
-import type { Family, Item } from "@/lib/ration-desk";
+import type { Family, Item, RationDesk } from "@/lib/ration-desk";
 import Nav from "@/app/nav";
+
+const STORAGE_KEY = "ration-desk-data";
 
 const UNITS: Record<Item, string> = {
   flour: "kg",
@@ -14,6 +16,13 @@ const UNITS: Record<Item, string> = {
   daal: "kg",
 };
 
+function todayIso(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 type Slip = {
   number: string;
   family: Family;
@@ -22,13 +31,29 @@ type Slip = {
 };
 
 export default function DistributionPage() {
-  const [desk] = useState(() => createRationDesk());
+  const [desk, setDesk] = useState(() => createRationDesk());
   const [stock, setStock] = useState(() => desk.getStock());
   const [low, setLow] = useState(() => desk.getLowStockItems());
   const [cnic, setCnic] = useState("");
   const [date, setDate] = useState("");
   const [slip, setSlip] = useState<Slip | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    let loaded: RationDesk = createRationDesk();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        loaded = createRationDesk(JSON.parse(raw));
+      }
+    } catch {
+      loaded = createRationDesk();
+    }
+    setDesk(loaded);
+    setStock(loaded.getStock());
+    setLow(loaded.getLowStockItems());
+    setDate(todayIso());
+  }, []);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +69,7 @@ export default function DistributionPage() {
       return;
     }
 
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
     setStock(desk.getStock());
     setLow(desk.getLowStockItems());
     setSlip({ number: result.slip, family, date, package: result.package });
