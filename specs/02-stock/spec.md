@@ -1,7 +1,7 @@
 # Spec: Keep stock and warn when it runs low
 
 - Feature: 02 Stock
-- Status: Checked
+- Status: Done
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
 
