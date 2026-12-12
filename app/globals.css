@@ -5,3 +5,79 @@ body {
   padding: 0 16px;
   color: #1c2430;
 }
+
+.muted {
+  color: #5b6673;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  border: 1px solid #d6dce4;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.card input,
+.card select {
+  padding: 8px;
+  border: 1px solid #b6c0cc;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.card button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #1a6f3c;
+  color: #ffffff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.message {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.message.ok {
+  background: #e3f4e8;
+  color: #14602f;
+}
+
+.message.error {
+  background: #fdeaea;
+  color: #9b1c1c;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #d6dce4;
+}
+
+th {
+  background: #f1f4f8;
+}
+
