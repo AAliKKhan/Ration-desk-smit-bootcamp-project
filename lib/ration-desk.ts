@@ -206,7 +206,26 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       nextSlip += 1;
       return { ok: true, slip, package: { ...pack } };
     },
-    getMonthlyReport: notBuilt,
+    getMonthlyReport(month) {
+      const report: MonthlyReport = {
+        familiesServed: 0,
+        byArea: { "Naya Nazimabad": 0, Orangi: 0, Korangi: 0, Lyari: 0, Malir: 0 },
+        stockUsed: { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 },
+        notServed: [],
+      };
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+        return report;
+      }
+      const monthRations = rations.filter((ration) => monthOf(ration.date) === month);
+      report.familiesServed = monthRations.length;
+      for (const ration of monthRations) {
+        const family = families.find((person) => person.cnic === ration.cnic);
+        if (family && AREAS.includes(family.area as Area)) {
+          report.byArea[family.area as Area] += 1;
+        }
+      }
+      return report;
+    },
 
     getData() {
       return { families, stock: { ...stock }, rations: [...rations], nextSlip };
