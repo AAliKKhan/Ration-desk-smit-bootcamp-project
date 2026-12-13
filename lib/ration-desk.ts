@@ -227,6 +227,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
           report.byArea[family.area as Area] += 1;
         }
       }
+      report.notServed = families
+        .filter(
+          (person) =>
+            person.status === "eligible" &&
+            !monthRations.some((ration) => ration.cnic === person.cnic),
+        )
+        .map((person) => person.cnic);
       return report;
     },
 
