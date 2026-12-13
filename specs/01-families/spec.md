@@ -1,7 +1,7 @@
 # Spec: Register a family and decide its status
 
 - Feature: 01 Families
-- Status: Done
+- Status: Checked
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
 
@@ -24,6 +24,7 @@ The welfare desk keeps families on paper and WhatsApp, so the same CNIC can be r
 - R8: The desk decides by income per person: the income divided by the members, rounded to the nearest rupee (a half rounds up). Up to Rs 8,000 per person: eligible. More than Rs 8,000 and up to Rs 12,000: review. More than Rs 12,000: not eligible.
 - R9: The full CNIC is never shown on the screen. It is shown like 42101-*******-1.
 - R10: If anything is wrong, nothing is saved and a clear message in the simplest English says what to fix.
+- R27: The volunteer can add a short note about the family when registering. It is not required, spaces at the ends are ignored, and it can be at most 80 characters after trimming. A longer note is refused with a clear message and the family is not saved.
 
 ## 4. Acceptance criteria
 - R1-a: Given the name "Rashid Ali", when the family is registered, then it is saved and the name is "Rashid Ali".
@@ -64,6 +65,10 @@ The welfare desk keeps families on paper and WhatsApp, so the same CNIC can be r
 - R9-a: Given CNIC "42101-1234567-1", when it is shown, then it appears as "42101-*******-1".
 - R9-b: Given a registered family, when the family list is shown, then its CNIC appears masked and the full CNIC never appears.
 - R10-a: Given a phone "0300123456" (10 digits) and an area "Gulshan", when the family is registered, then it is refused with one clear message in simple English, nothing is saved, and the family list does not change.
+- R27-a: Given a note of exactly 80 characters, when the family is registered, then it is accepted and the saved note has 80 characters.
+- R27-b: Given a note of 81 characters, when the family is registered, then it is refused with a clear message about the 80-character limit and nothing is saved.
+- R27-c: Given a note of 79 characters with spaces at the ends, when the family is registered, then it is accepted and the saved note is the 79 characters without the spaces.
+- R27-d: Given no note at all, when the family is registered, then it is accepted and the saved note stays empty.
 
 ## 5. Edge cases
 - Income Rs 9,999 is refused, Rs 10,000 is accepted, Rs 10,001 is accepted.
@@ -73,6 +78,8 @@ The welfare desk keeps families on paper and WhatsApp, so the same CNIC can be r
 - A name with spaces at the ends is trimmed before saving; a name of only spaces is refused.
 - A failed registration saves nothing, so a later correct registration with the same CNIC works normally.
 - Wrong answers do not overwrite a family that is already registered.
+- A note is counted after trimming: 80 characters are accepted, 81 are refused.
+- An empty or missing note is fine; a refused note refuses the whole registration, so the family is not saved either.
 
 ## 6. Not included
 - Editing or deleting a family
@@ -95,3 +102,4 @@ The welfare desk keeps families on paper and WhatsApp, so the same CNIC can be r
 
 ## 8. Change log
 - v1 (2026-12-12): first version
+- v2 (2026-12-13): Change 1, registration note
