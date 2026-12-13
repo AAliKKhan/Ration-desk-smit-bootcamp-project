@@ -15,5 +15,5 @@
 
 - [x] C2-1 (R28): Stamp the registration date and count the families registered in the month | Files: lib/ration-desk.ts | Done when: R28-a, R28-b and R28-d pass
 - [x] C2-2 (R28): Write the Families registered row in the CSV | Files: lib/ration-desk.ts | Done when: R28-c passes
-- [ ] C2-3 (R28): Show Families registered on the report screen | Files: app/report/page.tsx | Done when: the number shows by hand for a real month
+- [x] C2-3 (R28): Show Families registered on the report screen | Files: app/report/page.tsx | Done when: the number shows by hand for a real month
 - [ ] C2-4: tick the change boxes in the README, run `npm test` and `npm run build`, set the spec status to Done | Files: README.md, specs/04-report/spec.md | Done when: both are green
