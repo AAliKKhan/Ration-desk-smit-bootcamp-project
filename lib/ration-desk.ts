@@ -83,6 +83,33 @@ export function maskCnic(cnic: string): string {
   return "*".repeat(cnic.length);
 }
 
+export function monthlyReportCsv(month: string, report: MonthlyReport, families: Family[]): string {
+  const cell = (value: string | number): string => {
+    const text = String(value);
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const lines: string[] = [];
+  lines.push(`Month,${cell(month)}`);
+  lines.push(`Families served,${report.familiesServed}`);
+  lines.push("");
+  lines.push("Area,Families served");
+  for (const area of AREAS) {
+    lines.push(`${cell(area)},${report.byArea[area]}`);
+  }
+  lines.push("");
+  lines.push("Item,Used");
+  for (const item of ITEMS) {
+    lines.push(`${cell(item)},${report.stockUsed[item]}`);
+  }
+  lines.push("");
+  lines.push("Eligible families not served,CNIC");
+  for (const cnic of report.notServed) {
+    const name = families.find((person) => person.cnic === cnic)?.name ?? "";
+    lines.push(`${cell(name)},${maskCnic(cnic)}`);
+  }
+  return lines.join("\n") + "\n";
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
@@ -202,7 +229,36 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       nextSlip += 1;
       return { ok: true, slip, package: { ...pack } };
     },
-    getMonthlyReport: notBuilt,
+    getMonthlyReport(month) {
+      const report: MonthlyReport = {
+        familiesServed: 0,
+        byArea: { "Naya Nazimabad": 0, Orangi: 0, Korangi: 0, Lyari: 0, Malir: 0 },
+        stockUsed: { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 },
+        notServed: [],
+      };
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+        return report;
+      }
+      const monthRations = rations.filter((ration) => monthOf(ration.date) === month);
+      report.familiesServed = monthRations.length;
+      for (const ration of monthRations) {
+        for (const item of ITEMS) {
+          report.stockUsed[item] += ration.package[item];
+        }
+        const family = families.find((person) => person.cnic === ration.cnic);
+        if (family && AREAS.includes(family.area as Area)) {
+          report.byArea[family.area as Area] += 1;
+        }
+      }
+      report.notServed = families
+        .filter(
+          (person) =>
+            person.status === "eligible" &&
+            !monthRations.some((ration) => ration.cnic === person.cnic),
+        )
+        .map((person) => person.cnic);
+      return report;
+    },
 
     getData() {
       return { families, stock: { ...stock }, rations: [...rations], nextSlip };
