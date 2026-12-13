@@ -1,11 +1,19 @@
 "use server";
 
 import { withDatabase } from "@/lib/db";
-import { DB_DOWN_MESSAGE, familyFromRow, familyToRow, type FamilyRow } from "@/lib/db-map";
+import {
+  DB_DOWN_MESSAGE,
+  familyFromRow,
+  familyToRow,
+  stockRowsToStock,
+  type FamilyRow,
+  type StockRow,
+} from "@/lib/db-map";
 import {
   createRationDesk,
   type Family,
   type FamilyInput,
+  type Item,
   type Result,
   type Status,
 } from "@/lib/ration-desk";
@@ -65,6 +73,41 @@ export async function registerFamily(
         return { ok: false as const, error: "This CNIC is already registered." };
       }
       return { ok: true as const, status: family.status, family };
+    });
+  } catch {
+    return { ok: false, error: DB_DOWN_MESSAGE };
+  }
+}
+
+async function readStock(): Promise<Record<Item, number>> {
+  return withDatabase(async (client) => {
+    const result = await client.query<StockRow>("SELECT item, amount FROM stock");
+    return stockRowsToStock(result.rows);
+  });
+}
+
+export async function loadStock(): Promise<
+  { ok: true; stock: Record<Item, number>; low: Item[] } | { ok: false; error: string }
+> {
+  try {
+    const stock = await readStock();
+    const desk = createRationDesk({ stock });
+    return { ok: true, stock, low: desk.getLowStockItems() };
+  } catch {
+    return { ok: false, error: DB_DOWN_MESSAGE };
+  }
+}
+
+export async function addStock(item: string, quantity: number): Promise<Result<{ stock: Record<Item, number> }>> {
+  try {
+    const result = createRationDesk().addStock(item, quantity);
+    if (!result.ok) {
+      return result;
+    }
+    return await withDatabase(async (client) => {
+      await client.query("UPDATE stock SET amount = amount + $1 WHERE item = $2", [quantity, item]);
+      const rows = await client.query<StockRow>("SELECT item, amount FROM stock");
+      return { ok: true as const, stock: stockRowsToStock(rows.rows) };
     });
   } catch {
     return { ok: false, error: DB_DOWN_MESSAGE };
