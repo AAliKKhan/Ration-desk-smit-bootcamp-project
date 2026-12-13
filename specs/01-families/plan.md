@@ -88,3 +88,38 @@ All tests are in `tests/01-families.test.ts`.
 - The duplicate check must compare the new CNIC with every saved family, and the first family must stay unchanged after a refusal.
 - All checks must run before anything is saved, so a refusal never changes the list (R10).
 - Reading localStorage too early gives a hydration error; read it inside `useEffect` on a `"use client"` page.
+
+## Change 1: registration note
+
+- Card: "Let the volunteer write a short note when registering a family, up to 80 characters." (client answer: optional, trimmed, 81 refused)
+
+### Approach
+The note rides along with the family that is already saved: `FamilyInput` gains an optional `notes` text, and `registerFamily` trims it and refuses a note longer than 80 characters before anything is saved, so R10 still holds. Nothing new is stored besides that field, and `createRationDesk(saved)` already keeps whole family objects, so saved data continues to work. The form gets a Notes box and the families table and the slip show the note when there is one.
+
+### Files
+| File | New or changed | What it does |
+|---|---|---|
+| lib/ration-desk.ts | changed | `notes?: string` on `FamilyInput`; the 80-character check in `registerFamily` |
+| tests/01-families.test.ts | changed | R27-a to R27-d added |
+| app/page.tsx | changed | Notes box and a Note column |
+| app/distribution/page.tsx | changed | the slip shows the note when there is one |
+| AGENTS.md | changed | section 10 lists the new input |
+
+### Functions
+| Function | Input | Output | Rules |
+|---|---|---|---|
+| registerFamily(input) | the same inputs plus optional `notes` | { ok: true, status } or { ok: false, error } | R27 |
+
+### Test plan
+| Test name | Checks criterion | Test file |
+|---|---|---|
+| R27-a: an 80-character note is accepted and saved | R27-a | tests/01-families.test.ts |
+| R27-b: an 81-character note is refused and nothing is saved | R27-b | tests/01-families.test.ts |
+| R27-c: spaces at the ends are removed before counting | R27-c | tests/01-families.test.ts |
+| R27-d: no note is fine | R27-d | tests/01-families.test.ts |
+
+### Risks
+- Count characters, not words: 80 exactly is fine, 81 is not.
+- Trim before counting, or a note padded with spaces would be refused wrongly.
+- The check must run before the family is pushed, so a long note never leaves a half-saved family.
+- Older tests must stay unchanged: the field is optional, so their inputs still work.

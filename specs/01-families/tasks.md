@@ -13,3 +13,9 @@
 - [x] 7 (R7, R10): Refuse a CNIC that is already saved and make every refusal save nothing | Files: lib/ration-desk.ts | Done when: R7 and R10 tests pass and all older tests stay green
 - [x] 8 (all): Build the families screen: form, dropdown of the 5 areas, status or one clear error, and the family list with masked CNIC; save with getData and load with createRationDesk | Files: app/page.tsx | Done when: registering works by hand, wrong inputs show clear messages, and data stays after refresh
 - [x] Last: run `npm test` and `npm run build`, set the spec status to Done | Files: specs/01-families/spec.md | Done when: both are green
+
+## Change 1: registration note
+
+- [ ] C1-1 (R27): Trim the note, refuse more than 80 characters and save it with the family | Files: lib/ration-desk.ts | Done when: R27-a to R27-d pass
+- [ ] C1-2 (R27): Add the Notes box and show the note on the families page and the slip | Files: app/page.tsx, app/distribution/page.tsx | Done when: a note shows by hand after registering and on the slip
+- [ ] C1-3: run `npm test` and `npm run build`, set the spec status to Done | Files: specs/01-families/spec.md | Done when: both are green
