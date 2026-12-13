@@ -21,8 +21,10 @@ export async function withDatabase<T>(work: (client: DbClient) => Promise<T>): P
   try {
     client = await getPool().connect();
     return await work(client);
-  } catch {
-    throw new Error(DB_DOWN_MESSAGE);
+  } catch (error) {
+    const wrapped = new Error(DB_DOWN_MESSAGE);
+    (wrapped as Error & { cause?: unknown }).cause = error;
+    throw wrapped;
   } finally {
     client?.release();
   }
