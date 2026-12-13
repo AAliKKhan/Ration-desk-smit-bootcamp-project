@@ -23,6 +23,7 @@ const EMPTY_FORM = {
   area: "",
   members: "",
   income: "",
+  notes: "",
 };
 
 export default function Home() {
@@ -67,6 +68,7 @@ export default function Home() {
       area: form.area,
       members: Number(form.members),
       income: Number(form.income),
+      notes: form.notes,
     });
 
     if (!result.ok) {
@@ -148,6 +150,16 @@ export default function Home() {
           />
         </label>
 
+        <label>
+          Note (optional, at most 80 characters)
+          <textarea
+            rows={2}
+            value={form.notes}
+            onChange={(event) => update("notes", event.target.value)}
+            placeholder="Optional note about the family"
+          />
+        </label>
+
         <button type="submit">Register</button>
       </form>
 
@@ -165,6 +177,7 @@ export default function Home() {
               <th>Area</th>
               <th>Members</th>
               <th>Status</th>
+              <th>Note</th>
             </tr>
           </thead>
           <tbody>
@@ -175,6 +188,7 @@ export default function Home() {
                 <td>{family.area}</td>
                 <td>{family.members}</td>
                 <td>{STATUS_LABEL[family.status]}</td>
+                <td>{family.notes}</td>
               </tr>
             ))}
           </tbody>

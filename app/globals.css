@@ -62,7 +62,8 @@ body {
 }
 
 .card input,
-.card select {
+.card select,
+.card textarea {
   padding: 8px;
   border: 1px solid #b6c0cc;
   border-radius: 6px;

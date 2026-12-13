@@ -129,6 +129,12 @@ export default function DistributionPage() {
                 <th>Package</th>
                 <td>{slip.family.members <= 4 ? "Small" : "Large"}</td>
               </tr>
+              {slip.family.notes ? (
+                <tr>
+                  <th>Note</th>
+                  <td>{slip.family.notes}</td>
+                </tr>
+              ) : null}
               <tr>
                 <th>Ration</th>
                 <td>

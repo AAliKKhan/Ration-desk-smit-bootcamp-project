@@ -299,4 +299,36 @@ describe("Feature 1: Families", () => {
       expect(after.families).toHaveLength(before.families.length);
     });
   });
+  describe("R27: registration note", () => {
+    it("R27-a: an 80-character note is accepted and saved", () => {
+      const desk = createRationDesk();
+      const note = "a".repeat(80);
+      const result = desk.registerFamily(family({ notes: `  ${note}  ` }));
+      expect(result).toMatchObject({ ok: true });
+      expect(desk.getFamily("42101-1234567-1")?.notes).toBe(note);
+    });
+
+    it("R27-b: an 81-character note is refused and nothing is saved", () => {
+      const desk = createRationDesk();
+      const result = desk.registerFamily(family({ notes: "a".repeat(81) }));
+      expect(result).toMatchObject({ ok: false });
+      expect((result as { error: string }).error).toContain("80");
+      expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+    });
+
+    it("R27-c: spaces at the ends are removed before counting", () => {
+      const desk = createRationDesk();
+      const note = "Needs a new roof";
+      const result = desk.registerFamily(family({ notes: `   ${note}   ` }));
+      expect(result).toMatchObject({ ok: true });
+      expect(desk.getFamily("42101-1234567-1")?.notes).toBe(note);
+    });
+
+    it("R27-d: no note is fine", () => {
+      const desk = createRationDesk();
+      const result = desk.registerFamily(family());
+      expect(result).toMatchObject({ ok: true });
+      expect(desk.getFamily("42101-1234567-1")?.notes).toBe("");
+    });
+  });
 });
