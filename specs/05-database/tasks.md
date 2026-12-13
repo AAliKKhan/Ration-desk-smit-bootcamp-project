@@ -4,7 +4,7 @@
 
 > Each task takes 30 minutes or less. Write tests before code. Tick [x] only when the check passes.
 
-- [ ] 1 (R29-c, R29-d, R30-c, R30-d): Pure mapping and write-plan helpers, tests written first | Files: lib/db-map.ts, tests/05-database.test.ts | Done when: the 4 new tests pass and fail with "Not built yet" before the code
+- [x] 1 (R29-c, R29-d, R30-c, R30-d): Pure mapping and write-plan helpers, tests written first | Files: lib/db-map.ts, tests/05-database.test.ts | Done when: the 4 new tests pass and fail with "Not built yet" before the code
 - [ ] 2 (R29): Add the dependency, the schema SQL and the server-only connection with transactions | Files: package.json, db/schema.sql, .env.example, lib/db.ts, AGENTS.md | Done when: `npm run build` passes with no `DATABASE_URL`
 - [ ] 3 (R29-a, R29-b): Families screen saves to and loads from the database | Files: app/actions.ts, app/page.tsx | Done when: a family stays listed after clearing the browser data
 - [ ] 4 (R29-b): Stock screen saves to and loads from the database | Files: app/actions.ts, app/stock/page.tsx | Done when: stock numbers stay after clearing the browser data
