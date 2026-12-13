@@ -45,6 +45,7 @@ export type FamilyInput = {
   area: string;
   members: number;
   income: number; // monthly income of the whole family, in rupees
+  notes?: string; // optional short note about the family, at most 80 characters
 };
 
 export type Family = FamilyInput & { status: Status };
