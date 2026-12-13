@@ -4,7 +4,7 @@
 
 > Each task takes 30 minutes or less. Write tests before code. Tick [x] only when the check passes.
 
-- [ ] 1 (R22, R23): Count families served and families by area for a month, with all 5 areas shown | Files: lib/ration-desk.ts | Done when: R22 and R23 tests pass
+- [x] 1 (R22, R23): Count families served and families by area for a month, with all 5 areas shown | Files: lib/ration-desk.ts | Done when: R22 and R23 tests pass
 - [ ] 2 (R24): Sum the package amounts used per item in the month | Files: lib/ration-desk.ts | Done when: R24 tests pass
 - [ ] 3 (R25): List eligible families with no ration that month, in registration order | Files: lib/ration-desk.ts | Done when: R25 tests pass
 - [ ] 4 (R26): Make the CSV text with 4 sections and masked CNICs | Files: lib/ration-desk.ts | Done when: R26 tests pass
