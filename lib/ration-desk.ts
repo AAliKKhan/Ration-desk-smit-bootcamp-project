@@ -219,6 +219,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       const monthRations = rations.filter((ration) => monthOf(ration.date) === month);
       report.familiesServed = monthRations.length;
       for (const ration of monthRations) {
+        for (const item of ITEMS) {
+          report.stockUsed[item] += ration.package[item];
+        }
         const family = families.find((person) => person.cnic === ration.cnic);
         if (family && AREAS.includes(family.area as Area)) {
           report.byArea[family.area as Area] += 1;
