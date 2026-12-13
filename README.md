@@ -29,7 +29,7 @@ Then open http://localhost:3000
 npm test
 npm run build
 ```
-87 tests: 2 setup, 38 families, 16 stock, 19 distribution, 12 report. `npm run build` must pass before every pull request.
+95 tests: 2 setup, 42 families, 16 stock, 19 distribution, 16 report. `npm run build` must pass before every pull request.
 
 ## Made by
 Ali Adnan, roll no. 03173999735 — SMIT BootCamp 8.0

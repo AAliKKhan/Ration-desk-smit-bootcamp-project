@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AREAS, createRationDesk, ITEMS, monthlyReportCsv } from "@/lib/ration-desk";
 import type { Family, Item, RationDesk } from "@/lib/ration-desk";
 
@@ -181,6 +181,61 @@ describe("Feature 4: Monthly report", () => {
       const csv = monthlyReportCsv("2026-12", desk.getMonthlyReport("2026-12"), families(desk));
       expect(csv).not.toContain("42101-2222222-2");
       expect(csv).not.toContain("42101-3333333-3");
+    });
+  });
+
+  describe("R28: families registered", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("R28-a: two registrations this month and one last month count 2", () => {
+      vi.useFakeTimers();
+      const desk = createRationDesk();
+      vi.setSystemTime(new Date("2026-11-20T12:00:00Z"));
+      register(desk, { cnic: "42101-1111111-1" });
+      vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+      register(desk, { cnic: "42101-2222222-2" });
+      register(desk, { cnic: "42101-3333333-3" });
+      expect(desk.getMonthlyReport("2026-12").familiesRegistered).toBe(2);
+    });
+
+    it("R28-b: a month with no registrations shows 0", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+      const desk = createRationDesk();
+      register(desk, { cnic: "42101-1111111-1" });
+      expect(desk.getMonthlyReport("2026-10").familiesRegistered).toBe(0);
+    });
+
+    it("R28-c: the CSV shows the registered row next to families served", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+      const desk = createRationDesk();
+      register(desk, { cnic: "42101-2222222-2", name: "Ali Khan" });
+      register(desk, { cnic: "42101-3333333-3", name: "Sara Bibi" });
+      fullStock(desk);
+      expect(desk.distribute("42101-2222222-2", "2026-12-05")).toMatchObject({ ok: true });
+      const csv = monthlyReportCsv("2026-12", desk.getMonthlyReport("2026-12"), families(desk));
+      expect(csv).toContain("Families registered,2");
+      expect(csv).toContain("Families served,1");
+    });
+
+    it("R28-d: an old family with no date is never counted", () => {
+      const desk = createRationDesk({
+        families: [
+          {
+            name: "Old Family",
+            cnic: "42101-4444444-4",
+            phone: "03001234567",
+            area: "Orangi",
+            members: 4,
+            income: 20000,
+            status: "eligible",
+          },
+        ],
+      });
+      expect(desk.getMonthlyReport("2026-12").familiesRegistered).toBe(0);
     });
   });
 });

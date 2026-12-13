@@ -48,7 +48,7 @@ export type FamilyInput = {
   notes?: string; // optional short note about the family, at most 80 characters
 };
 
-export type Family = FamilyInput & { status: Status };
+export type Family = FamilyInput & { status: Status; registeredAt?: string };
 
 /** Every action returns { ok: true, ... } or { ok: false, error: "clear message" }. */
 export type Fail = { ok: false; error: string };
@@ -56,6 +56,7 @@ export type Result<T = object> = ({ ok: true } & T) | Fail;
 
 export type MonthlyReport = {
   familiesServed: number;
+  familiesRegistered: number; // families that joined the desk in this month
   byArea: Record<Area, number>; // every area, 0 if nobody was served there
   stockUsed: Record<Item, number>; // every item, 0 if none was used
   notServed: string[]; // CNICs of eligible families not served in this month, in the order they were registered
@@ -92,6 +93,7 @@ export function monthlyReportCsv(month: string, report: MonthlyReport, families:
   const lines: string[] = [];
   lines.push(`Month,${cell(month)}`);
   lines.push(`Families served,${report.familiesServed}`);
+  lines.push(`Families registered,${report.familiesRegistered}`);
   lines.push("");
   lines.push("Area,Families served");
   for (const area of AREAS) {
@@ -176,7 +178,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       const status: Status =
         perPerson <= 8000 ? "eligible" : perPerson <= 12000 ? "review" : "not_eligible";
 
-      const family: Family = { ...input, name, notes, status };
+      const family: Family = {
+        ...input,
+        name,
+        notes,
+        status,
+        registeredAt: new Date().toISOString().slice(0, 10),
+      };
       families.push(family);
       return { ok: true, status: family.status };
     },
@@ -237,6 +245,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getMonthlyReport(month) {
       const report: MonthlyReport = {
         familiesServed: 0,
+        familiesRegistered: 0,
         byArea: { "Naya Nazimabad": 0, Orangi: 0, Korangi: 0, Lyari: 0, Malir: 0 },
         stockUsed: { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 },
         notServed: [],
@@ -246,6 +255,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       }
       const monthRations = rations.filter((ration) => monthOf(ration.date) === month);
       report.familiesServed = monthRations.length;
+      report.familiesRegistered = families.filter(
+        (person) => typeof person.registeredAt === "string" && monthOf(person.registeredAt) === month,
+      ).length;
       for (const ration of monthRations) {
         for (const item of ITEMS) {
           report.stockUsed[item] += ration.package[item];

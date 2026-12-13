@@ -63,3 +63,40 @@ No new saved data. The report is built from what is already saved:
 - A family registered after the chosen month still counts as "eligible now" (client answer), so the report may name families that did not exist then.
 - CSV commas and quotes in names must be escaped, or Excel breaks the columns.
 - The Download button must work in the browser only (no server file).
+## Change 2: families registered in the report
+
+- Card: "The monthly report should also say how many families joined the desk that month." (client answers: stamp the date automatically; old families with no date are never counted)
+
+### Approach
+`registerFamily` already saves the family; it now also stamps `registeredAt` with the desk's date (`new Date().toISOString().slice(0, 10)`), so nobody types it. `getMonthlyReport` counts the families whose `registeredAt` month equals the chosen month, next to the families served, and `monthlyReportCsv` writes the same number as a `Families registered,N` row in the first section. Old saved families have no date and are skipped by a `typeof ... === "string"` check, so saved data from before the change keeps working.
+
+### Files
+| File | New or changed | What it does |
+|---|---|---|
+| lib/ration-desk.ts | changed | `Family.registeredAt`, `MonthlyReport.familiesRegistered`, the stamp and the count, the CSV row |
+| tests/04-report.test.ts | changed | R28-a to R28-d added |
+| app/report/page.tsx | changed | shows "Families registered" next to families served |
+| AGENTS.md | changed | section 10 lists the new output |
+| README.md | changed | ticks Change 1 and Change 2 |
+
+### Functions
+| Function | Input | Output | Rules |
+|---|---|---|---|
+| registerFamily(input) | the same inputs | { ok: true, status }, now with `registeredAt` saved | R28 |
+| getMonthlyReport(month) | month | the same report plus `familiesRegistered` | R28 |
+| monthlyReportCsv(month, report, families) | month, report, families | the same 4 sections plus the registered row | R28 |
+
+### Test plan
+| Test name | Checks criterion | Test file |
+|---|---|---|
+| R28-a: two registrations this month and one last month count 2 | R28-a | tests/04-report.test.ts |
+| R28-b: a month with no registrations shows 0 | R28-b | tests/04-report.test.ts |
+| R28-c: the CSV shows the registered row next to families served | R28-c | tests/04-report.test.ts |
+| R28-d: an old family with no date is never counted | R28-d | tests/04-report.test.ts |
+
+### Risks
+- Tests freeze the clock with `vi.useFakeTimers` and `vi.setSystemTime`, and must return to real timers afterwards.
+- Compare the month text (`slice(0, 7)`), never today's date, so an older month still reads correctly.
+- `registeredAt` is UTC (`toISOString`), so a family registered late at night near a month end uses the desk's UTC date; the tests pin it.
+- Old saved data must not crash the report: skip families without a date string.
+- The report object gains a field; old tests read single fields and `toContain` lines, so they still agree (checked, nothing changed).

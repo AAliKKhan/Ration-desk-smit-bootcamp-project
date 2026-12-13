@@ -58,3 +58,4 @@ The lead's tests use these. They are written in `lib/ration-desk.ts`.
 - `lib/ration-desk.ts` holds the rules only. No React, no localStorage, no database code in it.
 - If a change card adds a new input, add it to `lib/ration-desk.ts` and to this list.
 - Change 1: `FamilyInput` has an optional `notes?: string` (at most 80 characters after trimming).
+- Change 2: `Family` has an optional `registeredAt?: string` (date YYYY-MM-DD stamped by the desk) and `MonthlyReport` has `familiesRegistered: number`.
