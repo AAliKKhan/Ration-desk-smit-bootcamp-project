@@ -187,3 +187,21 @@ export async function giveRation(
     return { ok: false, error: DB_DOWN_MESSAGE };
   }
 }
+
+export async function loadReportData(): Promise<
+  { ok: true; families: Family[]; rations: RationRow[] } | { ok: false; error: string }
+> {
+  try {
+    return await withDatabase(async (client) => {
+      const familyRows = await client.query<FamilyRow>(`SELECT ${FAMILY_COLUMNS} FROM families`);
+      const rationRows = await client.query<RationRow>("SELECT * FROM rations");
+      return {
+        ok: true,
+        families: familyRows.rows.map(familyFromRow),
+        rations: rationRows.rows,
+      };
+    });
+  } catch {
+    return { ok: false, error: DB_DOWN_MESSAGE };
+  }
+}

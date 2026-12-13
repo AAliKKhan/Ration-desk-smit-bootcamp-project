@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { AREAS, createRationDesk, ITEMS, maskCnic, monthlyReportCsv } from "@/lib/ration-desk";
-import type { Family, Item, RationDesk } from "@/lib/ration-desk";
+import type { Family, Item } from "@/lib/ration-desk";
+import { loadReportData } from "@/app/actions";
 import Nav from "@/app/nav";
-
-const STORAGE_KEY = "ration-desk-data";
 
 const UNITS: Record<Item, string> = {
   flour: "kg",
@@ -24,18 +23,29 @@ function thisMonth(): string {
 export default function ReportPage() {
   const [desk, setDesk] = useState(() => createRationDesk());
   const [month, setMonth] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  async function refresh() {
+    setLoading(true);
+    const result = await loadReportData();
+    if (result.ok) {
+      // deskDataFromRows would be ideal but createRationDesk with partial data is also fine
+      // since the report logic only needs families and rations.
+      const loaded = createRationDesk({
+        families: result.families,
+        rations: result.rations,
+      });
+      setDesk(loaded);
+      setError(null);
+    } else {
+      setError(result.error);
+    }
+    setLoading(false);
+  }
 
   useEffect(() => {
-    let loaded: RationDesk = createRationDesk();
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        loaded = createRationDesk(JSON.parse(raw));
-      }
-    } catch {
-      loaded = createRationDesk();
-    }
-    setDesk(loaded);
+    void refresh();
     setMonth(thisMonth());
   }, []);
 
@@ -51,6 +61,27 @@ export default function ReportPage() {
     link.download = `report-${month === "" ? "month" : month}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  if (loading) {
+    return (
+      <main>
+        <Nav />
+        <h1>Monthly report</h1>
+        <p>Loading report data...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <Nav />
+        <h1>Monthly report</h1>
+        <p className="message error">{error}</p>
+        <button type="button" onClick={refresh}>Retry</button>
+      </main>
+    );
   }
 
   return (
