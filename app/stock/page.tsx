@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { createRationDesk, ITEMS } from "@/lib/ration-desk";
+import { ITEMS } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
+import { addStock, loadStock } from "@/app/actions";
 import Nav from "@/app/nav";
-
-const STORAGE_KEY = "ration-desk-data";
 
 const UNITS: Record<Item, string> = {
   flour: "kg",
@@ -21,43 +20,49 @@ const PACKAGES = [
   { name: "Large", size: "5 to 20 members", amounts: { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 } },
 ];
 
+const EMPTY_STOCK: Record<Item, number> = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+
 export default function StockPage() {
-  const [desk, setDesk] = useState(() => createRationDesk());
-  const [stock, setStock] = useState(() => desk.getStock());
-  const [low, setLow] = useState(() => desk.getLowStockItems());
+  const [stock, setStock] = useState<Record<Item, number>>(EMPTY_STOCK);
+  const [low, setLow] = useState<Item[]>([]);
   const [item, setItem] = useState<Item>(ITEMS[0]);
   const [quantity, setQuantity] = useState("");
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return;
-      }
-      const loaded = createRationDesk(JSON.parse(raw));
-      setDesk(loaded);
-      setStock(loaded.getStock());
-      setLow(loaded.getLowStockItems());
-    } catch {
-      return;
+  async function refresh() {
+    const result = await loadStock();
+    if (result.ok) {
+      setStock(result.stock);
+      setLow(result.low);
+    } else {
+      setMessage({ kind: "error", text: result.error });
     }
+  }
+
+  useEffect(() => {
+    void refresh();
   }, []);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = desk.addStock(item, Number(quantity));
-
-    if (!result.ok) {
-      setMessage({ kind: "error", text: result.error });
+    if (saving) {
       return;
     }
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
-    setStock(desk.getStock());
-    setLow(desk.getLowStockItems());
-    setMessage({ kind: "ok", text: `Added ${Number(quantity)} to ${item}.` });
-    setQuantity("");
+    setSaving(true);
+    try {
+      const result = await addStock(item, Number(quantity));
+      if (!result.ok) {
+        setMessage({ kind: "error", text: result.error });
+        return;
+      }
+      // If result.ok is true, result.stock is guaranteed to exist
+      setMessage({ kind: "ok", text: `Added ${Number(quantity)} to ${item}.` });
+      setQuantity("");
+      await refresh();
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -90,7 +95,9 @@ export default function StockPage() {
           />
         </label>
 
-        <button type="submit">Add stock</button>
+        <button type="submit" disabled={saving}>
+          Add stock
+        </button>
       </form>
 
       {message ? <p className={`message ${message.kind}`}>{message.text}</p> : null}
