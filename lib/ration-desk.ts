@@ -167,12 +167,16 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       if (families.some((family) => family.cnic === input.cnic)) {
         return { ok: false, error: "This CNIC is already registered." };
       }
+      const notes = typeof input.notes === "string" ? input.notes.trim() : "";
+      if (notes.length > 80) {
+        return { ok: false, error: "The note can be at most 80 characters." };
+      }
 
       const perPerson = Math.round(input.income / input.members);
       const status: Status =
         perPerson <= 8000 ? "eligible" : perPerson <= 12000 ? "review" : "not_eligible";
 
-      const family: Family = { ...input, name, status };
+      const family: Family = { ...input, name, notes, status };
       families.push(family);
       return { ok: true, status: family.status };
     },
