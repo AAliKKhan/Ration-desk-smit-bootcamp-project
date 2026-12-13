@@ -93,6 +93,7 @@ export function monthlyReportCsv(month: string, report: MonthlyReport, families:
   const lines: string[] = [];
   lines.push(`Month,${cell(month)}`);
   lines.push(`Families served,${report.familiesServed}`);
+  lines.push(`Families registered,${report.familiesRegistered}`);
   lines.push("");
   lines.push("Area,Families served");
   for (const area of AREAS) {
