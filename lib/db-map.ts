@@ -96,7 +96,7 @@ export function rationToRow(
   };
 }
 
-export function rationFromRow(row: RationRow): {
+export function rowToRation(row: RationRow): {
   cnic: string;
   date: string;
   slip: string;
@@ -125,14 +125,22 @@ export function deskDataFromRows(
   return {
     families: families.map(familyFromRow),
     stock: stockRowsToStock(stock),
-    rations: rations.map(rationFromRow),
+    rations: rations.map(rowToRation),
     nextSlip,
   };
 }
 
-export function nextSlipFrom(counter: number): { slip: string; next: number } {
+export function nextSlipValue(counter: number): { slip: string; next: number } {
   const value = Number.isInteger(counter) && counter >= 1 ? counter : 1;
   return { slip: `SLIP-${String(value).padStart(4, "0")}`, next: value + 1 };
+}
+
+export const DB_DOWN_MESSAGE =
+  "The database is not reachable right now. Nothing was saved. Try again in a moment.";
+
+export function withDatabaseError(error: unknown): string {
+  void error;
+  return DB_DOWN_MESSAGE;
 }
 
 export type DistributionPlan =

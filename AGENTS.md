@@ -59,3 +59,5 @@ The lead's tests use these. They are written in `lib/ration-desk.ts`.
 - If a change card adds a new input, add it to `lib/ration-desk.ts` and to this list.
 - Change 1: `FamilyInput` has an optional `notes?: string` (at most 80 characters after trimming).
 - Change 2: `Family` has an optional `registeredAt?: string` (date YYYY-MM-DD stamped by the desk) and `MonthlyReport` has `familiesRegistered: number`.
+- Feature 05: data lives in Neon Postgres. `db/schema.sql` is the only schema source; `lib/db.ts` connects only inside functions and writes inside one transaction; `lib/db-map.ts` holds the pure row mappings; pages call server actions in `app/actions.ts`, never `lib/db.ts`. `DATABASE_URL` stays in `.env.local` and Vercel env vars.
+

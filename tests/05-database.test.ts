@@ -4,7 +4,7 @@ import {
   deskDataFromRows,
   familyFromRow,
   familyToRow,
-  nextSlipFrom,
+  nextSlipValue,
   planDistribution,
   type FamilyRow,
   type StockRow,
@@ -52,7 +52,7 @@ describe("real database mapping (R29, R30)", () => {
       stockUsed: { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 },
       notServed: [],
     });
-    expect(nextSlipFrom(1)).toEqual({ slip: "SLIP-0001", next: 2 });
+    expect(nextSlipValue(1)).toEqual({ slip: "SLIP-0001", next: 2 });
   });
 
   it("R30-c: a refused distribution plans no writes", () => {
@@ -91,9 +91,9 @@ describe("real database mapping (R29, R30)", () => {
   });
 
   it("R30-d: two rations take slip 0001 then 0002 from the counter", () => {
-    const first = nextSlipFrom(1);
+    const first = nextSlipValue(1);
     expect(first).toEqual({ slip: "SLIP-0001", next: 2 });
-    const second = nextSlipFrom(first.next);
+    const second = nextSlipValue(first.next);
     expect(second).toEqual({ slip: "SLIP-0002", next: 3 });
   });
 });

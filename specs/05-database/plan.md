@@ -36,14 +36,14 @@ Example ration row: `('SLIP-0001', '42101-1234567-1', '2026-12-14', '2026-12', '
 ## 4. Functions
 | Function | Input | Output | Rules |
 |---|---|---|---|
-| `familyFromRow` / `familyToRow` | database row / `Family` + date | `Family` / row | R29 |
-| `stockRowsToStock` | stock rows | `Record<Item, number>` | R29 |
-| `rationToRow` | slip, family, date, package | ration row | R29 |
-| `rowToRation` | ration row | `Ration` | R29 |
-| `emptyReportRows` | rows from database | `MonthlyReport` input | R29-d |
+| `familyFromRow` / `familyToRow` | database row / `Family` | `Family` / row | R29 |
+| `stockRowsToStock` / `stockToRows` | stock rows / stock | stock / rows | R29 |
+| `rationToRow` | slip, cnic, date, package | ration row | R29 |
+| `rowToRation` | ration row | cnic, date, slip, package | R29 |
+| `deskDataFromRows` | family, stock and ration rows + counter | desk data input | R29-c, R29-d |
 | `planDistribution` | rules result + stock | writes or refusal with 0 writes | R30-c |
-| `nextSlipValue` | counter value | formatted slip and next counter | R29-d |
-| `withDatabaseError` | thrown error | safe message | R30-a, R30-b |
+| `nextSlipValue` | counter value | formatted slip and next counter | R29-d, R30-d |
+| `withDatabaseError` / `DB_DOWN_MESSAGE` | thrown error | safe message | R30-a, R30-b |
 
 ## 5. Screens
 No new buttons or fields. The same 4 screens keep their forms, tables and messages, but Save/Add/Give/Download read and write the database. When the database is unreachable a clear message appears and the form stays filled with nothing saved.
