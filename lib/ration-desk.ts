@@ -48,7 +48,7 @@ export type FamilyInput = {
   notes?: string; // optional short note about the family, at most 80 characters
 };
 
-export type Family = FamilyInput & { status: Status };
+export type Family = FamilyInput & { status: Status; registeredAt?: string };
 
 /** Every action returns { ok: true, ... } or { ok: false, error: "clear message" }. */
 export type Fail = { ok: false; error: string };
@@ -56,6 +56,7 @@ export type Result<T = object> = ({ ok: true } & T) | Fail;
 
 export type MonthlyReport = {
   familiesServed: number;
+  familiesRegistered: number; // families that joined the desk in this month
   byArea: Record<Area, number>; // every area, 0 if nobody was served there
   stockUsed: Record<Item, number>; // every item, 0 if none was used
   notServed: string[]; // CNICs of eligible families not served in this month, in the order they were registered
