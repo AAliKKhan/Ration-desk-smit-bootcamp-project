@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS families (
   area TEXT NOT NULL,
   members INTEGER NOT NULL CHECK (members >= 1),
   income INTEGER NOT NULL CHECK (income >= 0),
-  status TEXT NOT NULL CHECK (status IN ('eligible', 'review', 'not-eligible')),
+  status TEXT NOT NULL CHECK (status IN ('eligible', 'review', 'not_eligible')),
   note TEXT NOT NULL DEFAULT '',
   registered_at DATE
 );

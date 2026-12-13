@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { AREAS, createRationDesk, maskCnic } from "@/lib/ration-desk";
-import type { Family, RationDesk } from "@/lib/ration-desk";
+import { AREAS, maskCnic } from "@/lib/ration-desk";
+import type { Family } from "@/lib/ration-desk";
+import { loadFamilies, registerFamily } from "@/app/actions";
 import Nav from "@/app/nav";
-
-const STORAGE_KEY = "ration-desk-data";
-
-type SavedData = { families?: Family[] };
 
 const STATUS_LABEL: Record<Family["status"], string> = {
   eligible: "Eligible",
@@ -27,58 +24,54 @@ const EMPTY_FORM = {
 };
 
 export default function Home() {
-  const deskRef = useRef<RationDesk | null>(null);
   const [families, setFamilies] = useState<Family[]>([]);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
-  useEffect(() => {
-    let saved: SavedData | undefined;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      saved = raw ? (JSON.parse(raw) as SavedData) : undefined;
-    } catch {
-      saved = undefined;
+  async function refresh() {
+    const result = await loadFamilies();
+    if (result.ok) {
+      setFamilies(result.families);
+    } else {
+      setMessage({ kind: "error", text: result.error });
     }
-    const desk = createRationDesk(saved);
-    deskRef.current = desk;
-    setFamilies((desk.getData() as SavedData).families ?? []);
+  }
+
+  useEffect(() => {
+    void refresh();
   }, []);
 
   function update(key: keyof typeof EMPTY_FORM, value: string) {
     setForm((old) => ({ ...old, [key]: value }));
   }
 
-  function save(desk: RationDesk) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
-    setFamilies((desk.getData() as SavedData).families ?? []);
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const desk = deskRef.current;
-    if (!desk) {
+    if (saving) {
       return;
     }
-
-    const result = desk.registerFamily({
-      name: form.name,
-      cnic: form.cnic,
-      phone: form.phone,
-      area: form.area,
-      members: Number(form.members),
-      income: Number(form.income),
-      notes: form.notes,
-    });
-
-    if (!result.ok) {
-      setMessage({ kind: "error", text: result.error });
-      return;
+    setSaving(true);
+    try {
+      const result = await registerFamily({
+        name: form.name,
+        cnic: form.cnic,
+        phone: form.phone,
+        area: form.area,
+        members: Number(form.members),
+        income: Number(form.income),
+        notes: form.notes,
+      });
+      if (!result.ok) {
+        setMessage({ kind: "error", text: result.error });
+        return;
+      }
+      setMessage({ kind: "ok", text: `Registered. Status: ${STATUS_LABEL[result.status]}.` });
+      setForm(EMPTY_FORM);
+      await refresh();
+    } finally {
+      setSaving(false);
     }
-
-    save(desk);
-    setMessage({ kind: "ok", text: `Registered. Status: ${STATUS_LABEL[result.status]}.` });
-    setForm(EMPTY_FORM);
   }
 
   return (
@@ -160,7 +153,9 @@ export default function Home() {
           />
         </label>
 
-        <button type="submit">Register</button>
+        <button type="submit" disabled={saving}>
+          Register
+        </button>
       </form>
 
       {message ? <p className={`message ${message.kind}`}>{message.text}</p> : null}
