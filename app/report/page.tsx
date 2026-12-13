@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AREAS, createRationDesk, ITEMS, maskCnic } from "@/lib/ration-desk";
-import type { Item, RationDesk } from "@/lib/ration-desk";
+import { AREAS, createRationDesk, ITEMS, maskCnic, monthlyReportCsv } from "@/lib/ration-desk";
+import type { Family, Item, RationDesk } from "@/lib/ration-desk";
 import Nav from "@/app/nav";
 
 const STORAGE_KEY = "ration-desk-data";
@@ -41,6 +41,18 @@ export default function ReportPage() {
 
   const report = desk.getMonthlyReport(month);
 
+  function downloadCsv() {
+    const families = (desk.getData() as { families?: Family[] }).families ?? [];
+    const csv = monthlyReportCsv(month, report, families);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `report-${month === "" ? "month" : month}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <main>
       <Nav />
@@ -52,6 +64,9 @@ export default function ReportPage() {
           Month
           <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
         </label>
+        <button type="button" onClick={downloadCsv} disabled={month === ""}>
+          Download CSV
+        </button>
       </div>
 
       <h2>Families served</h2>
