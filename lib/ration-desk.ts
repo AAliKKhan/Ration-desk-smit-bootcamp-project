@@ -84,7 +84,30 @@ export function maskCnic(cnic: string): string {
 }
 
 export function monthlyReportCsv(month: string, report: MonthlyReport, families: Family[]): string {
-  throw new Error("Not built yet");
+  const cell = (value: string | number): string => {
+    const text = String(value);
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const lines: string[] = [];
+  lines.push(`Month,${cell(month)}`);
+  lines.push(`Families served,${report.familiesServed}`);
+  lines.push("");
+  lines.push("Area,Families served");
+  for (const area of AREAS) {
+    lines.push(`${cell(area)},${report.byArea[area]}`);
+  }
+  lines.push("");
+  lines.push("Item,Used");
+  for (const item of ITEMS) {
+    lines.push(`${cell(item)},${report.stockUsed[item]}`);
+  }
+  lines.push("");
+  lines.push("Eligible families not served,CNIC");
+  for (const cnic of report.notServed) {
+    const name = families.find((person) => person.cnic === cnic)?.name ?? "";
+    lines.push(`${cell(name)},${maskCnic(cnic)}`);
+  }
+  return lines.join("\n") + "\n";
 }
 
 /**
