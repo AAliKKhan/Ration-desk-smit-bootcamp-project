@@ -56,6 +56,7 @@ export default function StockPage() {
         setMessage({ kind: "error", text: result.error });
         return;
       }
+      // If result.ok is true, result.stock is guaranteed to exist
       setMessage({ kind: "ok", text: `Added ${Number(quantity)} to ${item}.` });
       setQuantity("");
       await refresh();
