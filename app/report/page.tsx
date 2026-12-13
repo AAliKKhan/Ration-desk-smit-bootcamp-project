@@ -75,6 +75,11 @@ export default function ReportPage() {
         {report.familiesServed === 1 ? "family got" : "families got"} ration in{" "}
         {month === "" ? "the chosen month" : month}.
       </p>
+      <p>
+        <strong>{report.familiesRegistered}</strong>{" "}
+        {report.familiesRegistered === 1 ? "family joined" : "families joined"} the desk in{" "}
+        {month === "" ? "the chosen month" : month}.
+      </p>
 
       <h2>By area</h2>
       <table>
