@@ -102,10 +102,19 @@ describe("Feature 4: Monthly report", () => {
       });
     });
 
-    it("R24-b: empty month uses nothing", () => {
+    it("R24-b: last month's package does not count", () => {
       const desk = createRationDesk();
-      const zero = Object.fromEntries(ITEMS.map((item) => [item, 0]));
-      expect(desk.getMonthlyReport("2026-12").stockUsed).toEqual(zero);
+      register(desk, { cnic: "42101-1111111-1" });
+      fullStock(desk);
+      expect(desk.distribute("42101-1111111-1", "2026-11-20")).toMatchObject({ ok: true });
+      expect(desk.distribute("42101-1111111-1", "2026-12-05")).toMatchObject({ ok: true });
+      expect(desk.getMonthlyReport("2026-12").stockUsed).toEqual({
+        flour: 10,
+        rice: 5,
+        sugar: 2,
+        oil: 2,
+        daal: 2,
+      });
     });
   });
 

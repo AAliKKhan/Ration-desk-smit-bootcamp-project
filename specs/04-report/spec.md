@@ -29,7 +29,7 @@ At the end of the month nobody knows how many families the desk helped or how mu
 - R23-a: Given one ration in Orangi and one in Lyari in December 2026, when the report for 2026-12 is read, then the areas read Naya Nazimabad 0, Orangi 1, Korangi 0, Lyari 1, Malir 0.
 - R23-b: Given no rations at all, when the report for 2026-12 is read, then all 5 areas are 0.
 - R24-a: Given two Small rations in December 2026, when the report for 2026-12 is read, then stock used is flour 20, rice 10, sugar 4, oil 4, daal 4.
-- R24-b: Given no rations at all, when the report for 2026-12 is read, then stock used is 0 for all 5 items.
+- R24-b: Given one ration in November 2026 and one in December 2026, when the report for 2026-12 is read, then stock used counts only the December package: one Small, so flour 10, rice 5, sugar 2, oil 2, daal 2.
 - R25-a: Given an eligible family with no December ration, an eligible family with a December ration, a review family and a not-eligible family, when the report for 2026-12 is read, then notServed holds only the first family's CNIC.
 - R25-b: Given two eligible families with no rations, when the report for 2026-12 is read, then their CNICs are listed in the order they were registered.
 - R25-c: Given two eligible families and no rations in the month, when the report for 2026-12 is read, then both CNICs are listed.
