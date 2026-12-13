@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { createRationDesk, ITEMS, maskCnic } from "@/lib/ration-desk";
-import type { Family, Item, RationDesk } from "@/lib/ration-desk";
+import { ITEMS, maskCnic } from "@/lib/ration-desk";
+import type { Family, Item } from "@/lib/ration-desk";
+import { giveRation, loadStock } from "@/app/actions";
 import Nav from "@/app/nav";
-
-const STORAGE_KEY = "ration-desk-data";
 
 const UNITS: Record<Item, string> = {
   flour: "kg",
@@ -23,6 +22,8 @@ function todayIso(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+const EMPTY_STOCK: Record<Item, number> = { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+
 type Slip = {
   number: string;
   family: Family;
@@ -31,50 +32,55 @@ type Slip = {
 };
 
 export default function DistributionPage() {
-  const [desk, setDesk] = useState(() => createRationDesk());
-  const [stock, setStock] = useState(() => desk.getStock());
-  const [low, setLow] = useState(() => desk.getLowStockItems());
+  const [stock, setStock] = useState<Record<Item, number>>(EMPTY_STOCK);
+  const [low, setLow] = useState<Item[]>([]);
   const [cnic, setCnic] = useState("");
   const [date, setDate] = useState("");
   const [slip, setSlip] = useState<Slip | null>(null);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
-  useEffect(() => {
-    let loaded: RationDesk = createRationDesk();
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        loaded = createRationDesk(JSON.parse(raw));
-      }
-    } catch {
-      loaded = createRationDesk();
+  async function refresh() {
+    const result = await loadStock();
+    if (result.ok) {
+      setStock(result.stock);
+      setLow(result.low);
+    } else {
+      setMessage({ kind: "error", text: result.error });
     }
-    setDesk(loaded);
-    setStock(loaded.getStock());
-    setLow(loaded.getLowStockItems());
+  }
+
+  useEffect(() => {
+    void refresh();
     setDate(todayIso());
   }, []);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const family = desk.getFamily(cnic);
-    const result = desk.distribute(cnic, date);
-
-    if (!result.ok || !family) {
-      setSlip(null);
-      setMessage({
-        kind: "error",
-        text: result.ok ? "This CNIC is not registered." : result.error,
-      });
+    if (saving) {
       return;
     }
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
-    setStock(desk.getStock());
-    setLow(desk.getLowStockItems());
-    setSlip({ number: result.slip, family, date, package: result.package });
-    setMessage({ kind: "ok", text: `Ration given. Slip ${result.slip}.` });
-    setCnic("");
+    setSaving(true);
+    try {
+      const result = await giveRation(cnic, date);
+      if (!result.ok) {
+        setSlip(null);
+        setMessage({ kind: "error", text: result.error });
+        return;
+      }
+      
+      setSlip({ 
+        number: result.slip, 
+        family: result.family, 
+        date, 
+        package: result.package 
+      });
+      setMessage({ kind: "ok", text: `Ration given. Slip ${result.slip}.` });
+      setCnic("");
+      await refresh();
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -99,7 +105,9 @@ export default function DistributionPage() {
           <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         </label>
 
-        <button type="submit">Give ration</button>
+        <button type="submit" disabled={saving}>
+          Give ration
+        </button>
       </form>
 
       {message ? <p className={`message ${message.kind}`}>{message.text}</p> : null}
